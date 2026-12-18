@@ -1899,6 +1899,7 @@ document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){b.setAtt
         };
         var cur = { az: 0.62, pol: 1.13, r: 17.5 };
         var tgt = { az: 0.62, pol: 1.13, r: 17.5 };
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var autoOn = !reduceMotion;
         var autoKick = autoOn; /* true = rotate right away, no idle wait (set when the button turns it on) */
         var autoBtn = document.getElementById('autoBtn');
