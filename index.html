@@ -294,6 +294,10 @@ input[type=range]{accent-color:#c9a35c;padding:0;border:0;background:transparent
 .order-now{display:block;margin-top:8px;width:100%;background:transparent;border:1.5px solid #c99b4a;color:#9a6b1f;border-radius:999px;padding:7px 14px;min-height:36px;font-weight:700;cursor:pointer;font:inherit}
 }
 </style>
+<style>/* 3d rotate 2026-12-18 */
+.card,.mi,.gal img{transform-style:preserve-3d;will-change:transform;transition:transform .25s ease,box-shadow .25s ease}
+.tilting{transition:none!important;box-shadow:0 24px 48px rgba(0,0,0,.35)}
+</style>
 </head>
 <body>
 
@@ -1436,6 +1440,18 @@ o.addEventListener('click',function(){add.click();var f=document.getElementById(
 r.appendChild(o);});}
 addOrderBtns();setTimeout(addOrderBtns,800);setTimeout(addOrderBtns,2000);
 new MutationObserver(addOrderBtns).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>/* 3d rotate tilt */
+(function(){
+function tilt(el,max){
+function move(e){var r=el.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+el.classList.add('tilting');el.style.transform='perspective(900px) rotateY('+(x*max)+'deg) rotateX('+(-y*max)+'deg) scale(1.02)';}
+function reset(){el.classList.remove('tilting');el.style.transform='';}
+el.addEventListener('pointermove',move);el.addEventListener('pointerleave',reset);el.addEventListener('pointerup',reset);
+}
+function bind(){document.querySelectorAll('.card:not([data-tilt]),.mi:not([data-tilt]),.gal img:not([data-tilt])').forEach(function(c){c.setAttribute('data-tilt','1');tilt(c,9);});}
+bind();setTimeout(bind,900);setTimeout(bind,2200);
 })();
 </script>
 </body>
