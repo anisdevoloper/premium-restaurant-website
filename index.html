@@ -1454,5 +1454,12 @@ function bind(){document.querySelectorAll('.card:not([data-tilt]),.mi:not([data-
 bind();setTimeout(bind,900);setTimeout(bind,2200);
 })();
 </script>
+<script>/* menu auto-close on select */
+document.querySelectorAll('nav a, .nav-links a, .mobile-nav a').forEach(function(a){
+a.addEventListener('click',function(){
+document.querySelectorAll('nav.open,.nav-links.open,.mobile-nav.open').forEach(function(n){n.classList.remove('open');});
+document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){b.setAttribute('aria-expanded','false');});
+});});
+</script>
 </body>
 </html>
