@@ -1494,5 +1494,26 @@ if(r.bottom>0&&r.top<innerHeight){tx=clamp(-r.top*.12,90);ty=clamp(r.top*.05,45)
 },{passive:true});
 })();
 </script>
+<script>/* restaurant interior 360 rotate */
+(function(){
+var hero=document.querySelector('.hero'),bg=hero&&hero.querySelector('img.bg');
+if(!hero||!bg)return;
+var views=['assets/img-1.webp','assets/img-2.webp','assets/img-3.webp'];
+views.forEach(function(v){var i=new Image();i.src=v;});
+var idx=0,startX=null,acc=0;
+var badge=hero.querySelector('.live3d');
+if(badge)badge.innerHTML='রেস্টুরেন্টের ভেতরটা ঘুরে দেখুন · <b>LIVE 3D</b> ↔ টেনে ঘোরান';
+hero.addEventListener('pointerdown',function(e){if(e.target.closest('a,button'))return;startX=e.clientX;acc=0;});
+window.addEventListener('pointermove',function(e){
+if(startX===null)return;
+var dx=e.clientX-startX;acc+=dx;startX=e.clientX;
+if(Math.abs(acc)>70){
+idx=(idx+(acc<0?1:views.length-1))%views.length;acc=0;
+bg.style.transition='opacity .35s';bg.style.opacity='0.25';
+setTimeout(function(){bg.src=views[idx];bg.style.opacity='1';},180);
+}});
+window.addEventListener('pointerup',function(){startX=null;});
+})();
+</script>
 </body>
 </html>
