@@ -298,6 +298,13 @@ input[type=range]{accent-color:#c9a35c;padding:0;border:0;background:transparent
 .card,.mi,.gal img{transform-style:preserve-3d;will-change:transform;transition:transform .25s ease,box-shadow .25s ease}
 .tilting{transition:none!important;box-shadow:0 24px 48px rgba(0,0,0,.35)}
 </style>
+<style>/* shadmohol-style live 3d hero */
+.hero{overflow:hidden;cursor:grab;touch-action:pan-y}
+.hero:active{cursor:grabbing}
+.hero img.bg{transform:scale(1.28);will-change:transform}
+.live3d{position:absolute;right:14px;bottom:14px;z-index:5;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:6px 14px;font-size:.82rem;pointer-events:none}
+.live3d b{color:#e8c766}
+</style>
 </head>
 <body>
 
@@ -1460,6 +1467,32 @@ a.addEventListener('click',function(){
 document.querySelectorAll('nav.open,.nav-links.open,.mobile-nav.open').forEach(function(n){n.classList.remove('open');});
 document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){b.setAttribute('aria-expanded','false');});
 });});
+</script>
+<script>/* shadmohol-style live 3d hero rotate */
+(function(){
+var hero=document.querySelector('.hero'),bg=hero&&hero.querySelector('img.bg');
+if(!hero||!bg)return;
+var badge=document.createElement('div');badge.className='live3d';
+badge.innerHTML='↔ টেনে ঘোরান · <b>LIVE 3D</b>';hero.appendChild(badge);
+var x=0,y=0,tx=0,ty=0,drag=false,sx=0,sy=0,bx=0,by=0;
+function clamp(v,m){return Math.max(-m,Math.min(m,v));}
+function render(){x+=(tx-x)*.08;y+=(ty-y)*.08;
+bg.style.transform='scale(1.28) translate('+x+'px,'+y+'px)';
+requestAnimationFrame(render);}
+render();
+hero.addEventListener('pointerdown',function(e){
+if(e.target.closest('a,button'))return;
+drag=true;sx=e.clientX;sy=e.clientY;bx=tx;by=ty;});
+window.addEventListener('pointermove',function(e){
+if(!drag)return;
+tx=clamp(bx+(e.clientX-sx)*.6,90);ty=clamp(by+(e.clientY-sy)*.35,45);});
+window.addEventListener('pointerup',function(){drag=false;});
+window.addEventListener('scroll',function(){
+if(drag)return;
+var r=hero.getBoundingClientRect();
+if(r.bottom>0&&r.top<innerHeight){tx=clamp(-r.top*.12,90);ty=clamp(r.top*.05,45);}
+},{passive:true});
+})();
 </script>
 </body>
 </html>
