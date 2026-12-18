@@ -1544,25 +1544,25 @@ document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){b.setAtt
           showError(err.message);
           return;
         }
-        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFShadowMap;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 0.97;
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         stage.insertBefore(renderer.domElement, stage.firstChild);
         fallback.style.display = 'none';
 
+        /* ZAFRAN-3D-V2 : distinct saffron/charcoal interior, built for জাফরান only */
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x17110b);
-        scene.fog = new THREE.Fog(0x17110b, 30, 58);
+        scene.background = new THREE.Color(0x0d0b09);
+        scene.fog = new THREE.Fog(0x0d0b09, 34, 62);
         camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
 
-
-        /* ---------- lights ---------- */
-        scene.add(new THREE.HemisphereLight(0xffe7c4, 0x2a1a0e, 0.55));
-        var sun = new THREE.DirectionalLight(0xffd9a3, 1.65);
-        sun.position.set(11, 17, 9);
+        /* ---------- lights : warm pendants over a charcoal room ---------- */
+        scene.add(new THREE.HemisphereLight(0xffdfae, 0x191008, 0.5));
+        var sun = new THREE.DirectionalLight(0xffc98a, 1.35);
+        sun.position.set(-9, 16, 11);
         sun.castShadow = true;
         sun.shadow.mapSize.set(2048, 2048);
         sun.shadow.camera.left = -14; sun.shadow.camera.right = 14;
@@ -1570,10 +1570,10 @@ document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){b.setAtt
         sun.shadow.camera.near = 2; sun.shadow.camera.far = 45;
         sun.shadow.bias = -0.0004;
         scene.add(sun);
-        var glow1 = new THREE.PointLight(0xffa64d, 30, 14, 2);
-        glow1.position.set(0, 4.4, 0.4); scene.add(glow1);
-        var glow2 = new THREE.PointLight(0xff9c3f, 15, 10, 2);
-        glow2.position.set(4.6, 3.6, -4.4); scene.add(glow2);
+        [[-3.4, 4.1, 1.6], [2.6, 4.1, 2.2], [0, 4.3, -3.2]].forEach(function (p, i) {
+          var pl = new THREE.PointLight(0xff9e3d, i === 2 ? 34 : 24, 13, 2);
+          pl.position.set(p[0], p[1], p[2]); scene.add(pl);
+        });
 
         /* ---------- materials ---------- */
         function std(c, r, m, extra) {
@@ -1582,54 +1582,97 @@ document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){b.setAtt
           return new THREE.MeshStandardMaterial(o);
         }
         var M = {
-          stone: std(0x35302a, 0.98),
-          wall: std(0x7d6248, 0.96),
-          wallDark: std(0x3e2c1c, 0.92),
-          woodDark: std(0x33241a, 0.85),
-          woodMid: std(0x5f4630, 0.8),
-          brass: std(0xa87f3d, 0.45, 0.8),
-          cream: std(0xd9cfba, 0.6),
-          white: std(0xf6f1e6, 0.4),
-          velvet: std(0x35473c, 1),
-          velvet2: std(0x5f3d33, 1),
-          leaf: std(0x46543c, 1),
-          leaf2: std(0x55624a, 1),
-          rug: std(0x5e2a26, 1),
-          door: std(0x2c1d10, 0.7),
-          glowWin: new THREE.MeshStandardMaterial({ color: 0xffc978, emissive: 0xff9e45, emissiveIntensity: 1.15, roughness: 0.4 }),
-          bulb: new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffb85c, emissiveIntensity: 1.9, roughness: 0.3 }),
-          candle: new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xff9a3c, emissiveIntensity: 2.1, roughness: 0.3 })
+          charcoal: std(0x23201d, 0.96),
+          charcoal2: std(0x2e2a25, 0.94),
+          blackWood: std(0x1c1712, 0.8),
+          walnut: std(0x4a3220, 0.72),
+          brass: std(0xc9973f, 0.32, 0.9),
+          brassDark: std(0x8f6a2a, 0.45, 0.85),
+          saffron: std(0xc46a12, 0.95),
+          saffronDeep: std(0x9a4d0c, 0.97),
+          emerald: std(0x14473a, 0.98),
+          cloth: std(0xf3ead8, 0.92),
+          cream: std(0xe8dcc2, 0.55),
+          white: std(0xfbf7ee, 0.35),
+          leaf: std(0x2f5230, 1),
+          leaf2: std(0x40663a, 1),
+          glowAmber: new THREE.MeshStandardMaterial({ color: 0xffb85c, emissive: 0xff8f2a, emissiveIntensity: 1.5, roughness: 0.5 }),
+          bulb: new THREE.MeshStandardMaterial({ color: 0xffe0ae, emissive: 0xffa63e, emissiveIntensity: 2.4, roughness: 0.3 }),
+          candle: new THREE.MeshStandardMaterial({ color: 0xffe6b8, emissive: 0xff9a3c, emissiveIntensity: 2.2, roughness: 0.3 }),
+          glass: std(0xcfd8d2, 0.12, 0.1, { transparent: true, opacity: 0.35 })
         };
-        M.wallDark = std(0x3e2c1c, 0.92);
 
-        /* wood plank texture */
-        function woodTexture() {
-          var c = document.createElement('canvas'); c.width = c.height = 512;
-          var g = c.getContext('2d');
-          g.fillStyle = '#5f4630'; g.fillRect(0, 0, 512, 512);
-          var rows = 6, rh = 512 / rows;
-          for (var r = 0; r < rows; r++) {
-            var off = (r % 2) * 128;
-            for (var x = -1; x < 3; x++) {
-              var shade = 0.9 + Math.random() * 0.25;
-              g.fillStyle = 'rgb(' + Math.round(96 * shade) + ',' + Math.round(68 * shade) + ',' + Math.round(44 * shade) + ')';
-              g.fillRect(x * 256 + off + 2, r * rh + 2, 252, rh - 4);
-              g.strokeStyle = 'rgba(40,24,10,.35)';
-              for (var i = 0; i < 5; i++) {
-                g.beginPath();
-                var gy = r * rh + 6 + Math.random() * (rh - 12);
-                g.moveTo(x * 256 + off + 8, gy);
-                g.bezierCurveTo(x * 256 + off + 80, gy + 3, x * 256 + off + 170, gy - 3, x * 256 + off + 246, gy + 2);
-                g.stroke();
-              }
-            }
-          }
+        /* ---------- procedural textures ---------- */
+        function canvasTex(w, h, draw, rx, ry) {
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          draw(c.getContext('2d'), w, h);
           var t = new THREE.CanvasTexture(c);
           t.wrapS = t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(3, 2.4);
+          t.repeat.set(rx || 1, ry || 1);
           t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = 4;
           return t;
         }
+        /* veined marble tiles, charcoal + cream checker */
+        var marbleTex = canvasTex(512, 512, function (g) {
+          for (var ty = 0; ty < 2; ty++) for (var tx = 0; tx < 2; tx++) {
+            var dark = (tx + ty) % 2 === 0;
+            g.fillStyle = dark ? '#26221e' : '#d9cfba';
+            g.fillRect(tx * 256, ty * 256, 256, 256);
+            for (var i = 0; i < 26; i++) {
+              g.strokeStyle = dark ? 'rgba(201,151,63,.20)' : 'rgba(90,74,52,.28)';
+              g.lineWidth = 0.6 + Math.random() * 1.6;
+              g.beginPath();
+              var x = tx * 256 + Math.random() * 256, y = ty * 256;
+              g.moveTo(x, y);
+              for (var s = 0; s < 5; s++) { x += (Math.random() - 0.5) * 90; y += 52; g.lineTo(x, y); }
+              g.stroke();
+            }
+            g.strokeStyle = 'rgba(12,9,6,.85)'; g.lineWidth = 5;
+            g.strokeRect(tx * 256 + 2, ty * 256 + 2, 252, 252);
+          }
+        }, 4, 3);
+        /* subtle diamond lattice wallpaper */
+        var wallTex = canvasTex(256, 256, function (g) {
+          g.fillStyle = '#27231f'; g.fillRect(0, 0, 256, 256);
+          g.strokeStyle = 'rgba(201,151,63,.16)'; g.lineWidth = 2;
+          for (var i = -4; i < 9; i++) {
+            g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64 + 256, 256); g.stroke();
+            g.beginPath(); g.moveTo(i * 64 + 256, 0); g.lineTo(i * 64, 256); g.stroke();
+          }
+          g.fillStyle = 'rgba(255,170,80,.20)';
+          for (var y = 0; y <= 256; y += 64) for (var x = 0; x <= 256; x += 64) {
+            g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
+          }
+        }, 6, 2);
+        /* dark walnut planks */
+        var woodTex = canvasTex(512, 512, function (g) {
+          g.fillStyle = '#3a2817'; g.fillRect(0, 0, 512, 512);
+          for (var r = 0; r < 6; r++) {
+            var sh = 0.85 + Math.random() * 0.35;
+            g.fillStyle = 'rgb(' + Math.round(74 * sh) + ',' + Math.round(50 * sh) + ',' + Math.round(32 * sh) + ')';
+            g.fillRect(2, r * 86 + 2, 508, 82);
+            g.strokeStyle = 'rgba(20,12,5,.4)';
+            for (var i = 0; i < 7; i++) {
+              g.beginPath();
+              var gy = r * 86 + 8 + Math.random() * 70;
+              g.moveTo(6, gy); g.bezierCurveTo(150, gy + 4, 340, gy - 4, 506, gy + 2); g.stroke();
+            }
+          }
+        }, 2, 2);
+        /* deep saffron rug with border motif */
+        var rugTex = canvasTex(512, 384, function (g) {
+          g.fillStyle = '#6e2f10'; g.fillRect(0, 0, 512, 384);
+          g.strokeStyle = '#c9973f'; g.lineWidth = 6; g.strokeRect(18, 18, 476, 348);
+          g.lineWidth = 2; g.strokeRect(38, 38, 436, 308);
+          g.fillStyle = 'rgba(255,190,100,.55)';
+          for (var y = 70; y < 360; y += 52) for (var x = 70; x < 500; x += 52) {
+            g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-7, -7, 14, 14); g.restore();
+          }
+        }, 1, 1);
+        var wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.96 });
+        var marbleMat = new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.28, metalness: 0.08 });
+        var walnutMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7 });
 
         venue = new THREE.Group();
         scene.add(venue);
@@ -1647,249 +1690,345 @@ document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){b.setAtt
           (parent || venue).add(ms);
           return ms;
         }
+        /* soft radial glow sprite texture */
+        var glowTex = canvasTex(128, 128, function (g) {
+          var gr = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+          gr.addColorStop(0, 'rgba(255,190,110,.95)');
+          gr.addColorStop(0.35, 'rgba(255,150,60,.38)');
+          gr.addColorStop(1, 'rgba(255,130,40,0)');
+          g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+        });
+        function glowSprite(x, y, z, s, parent) {
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: glowTex, transparent: true, depthWrite: false,
+            blending: THREE.AdditiveBlending, opacity: 0.85
+          }));
+          sp.position.set(x, y, z); sp.scale.set(s, s, 1);
+          (parent || venue).add(sp);
+          return sp;
+        }
 
-        /* ---------- ground & platform ---------- */
+        /* ---------- plinth & marble floor ---------- */
         (function () {
           var c = document.createElement('canvas'); c.width = c.height = 256;
           var g = c.getContext('2d');
           var gr = g.createRadialGradient(128, 128, 10, 128, 128, 128);
-          gr.addColorStop(0, 'rgba(52,38,22,1)');
-          gr.addColorStop(0.6, 'rgba(34,25,15,0.85)');
-          gr.addColorStop(1, 'rgba(23,17,11,0)');
+          gr.addColorStop(0, 'rgba(46,34,20,1)');
+          gr.addColorStop(0.6, 'rgba(26,19,12,0.85)');
+          gr.addColorStop(1, 'rgba(13,11,9,0)');
           g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-          var t = new THREE.CanvasTexture(c);
           var disc = new THREE.Mesh(
             new THREE.CircleGeometry(34, 48),
-            new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })
+            new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })
           );
           disc.rotation.x = -Math.PI / 2; disc.position.y = -0.52;
           scene.add(disc);
         })();
-        cyl(11.4, 12, 1.0, M.stone, 0, 0, 0, 56);
-        var deck = box(15.6, 0.3, 13.2, new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.8 }), 0, 0.65, 0);
-        deck.castShadow = false;
-
-        /* rug */
-        var rug = new THREE.Mesh(new THREE.CircleGeometry(3.3, 40), M.rug);
-        rug.rotation.x = -Math.PI / 2; rug.position.set(0.7, FLOOR + 0.012, 0.3);
+        box(16.4, 0.9, 13.4, M.charcoal2, 0, 0.05, 0);                 /* plinth */
+        box(16.7, 0.14, 13.7, M.brassDark, 0, 0.53, 0);                /* brass plinth trim */
+        var floor = box(15.8, 0.24, 12.8, marbleMat, 0, 0.68, 0);
+        floor.castShadow = false;
+        var rug = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 5.6),
+          new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }));
+        rug.rotation.x = -Math.PI / 2; rug.position.set(-0.6, FLOOR + 0.015, 1.4);
         rug.receiveShadow = true; venue.add(rug);
 
-        /* ---------- walls ---------- */
-        box(14.6, 5.2, 0.4, M.wall, 0, FLOOR + 2.6, -6.0);            // back wall
-        box(14.6, 0.5, 0.55, M.woodDark, 0, FLOOR + 0.25, -6.0);     // wainscot back
-        box(0.4, 5.2, 9.6, M.wall, -7.1, FLOOR + 2.6, -1.5);         // left wall
-        box(0.55, 0.5, 9.6, M.woodDark, -7.1, FLOOR + 0.25, -1.5);
-        box(14.9, 0.35, 0.7, M.woodDark, 0, FLOOR + 5.35, -6.0);     // top trim
+        /* ---------- walls : charcoal, brass trim, framed panels ---------- */
+        box(15.8, 5.6, 0.4, wallMat, 0, FLOOR + 2.8, -6.2);            /* back */
+        box(0.4, 5.6, 12.8, wallMat, -7.7, FLOOR + 2.8, 0);            /* left */
+        box(15.8, 0.16, 0.5, M.brass, 0, FLOOR + 5.68, -6.2);
+        box(0.5, 0.16, 12.8, M.brass, -7.7, FLOOR + 5.68, 0);
+        box(15.8, 0.9, 0.46, M.blackWood, 0, FLOOR + 0.45, -6.18);      /* wainscot */
+        box(0.46, 0.9, 12.8, M.blackWood, -7.68, FLOOR + 0.45, 0);
+        /* framed wall panels on left wall */
+        [-3.4, 0.2, 3.8].forEach(function (z) {
+          box(0.1, 3.1, 2.5, M.brassDark, -7.46, FLOOR + 3.1, z);
+          box(0.08, 2.85, 2.25, M.emerald, -7.42, FLOOR + 3.1, z);
+          var med = cyl(0.42, 0.42, 0.06, M.brass, -7.36, FLOOR + 3.45, z, 28);
+          med.rotation.z = Math.PI / 2;
+          var gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), M.saffron);
+          gem.position.set(-7.34, FLOOR + 2.6, z); gem.castShadow = true; venue.add(gem);
+        });
 
-        /* arched window builder */
+        /* ---------- arched niches on back wall (backlit, with shelves) ---------- */
         function archShape(w, h) {
           var s = new THREE.Shape(), r = w / 2;
-          s.moveTo(-r, -h / 2);
-          s.lineTo(r, -h / 2);
-          s.lineTo(r, h / 2 - r);
+          s.moveTo(-r, -h / 2); s.lineTo(r, -h / 2); s.lineTo(r, h / 2 - r);
           s.absarc(0, h / 2 - r, r, 0, Math.PI, false);
           s.lineTo(-r, -h / 2);
           return s;
         }
-        function makeWindow() {
+        function niche(x, withShelves) {
           var grp = new THREE.Group();
-          var outer = archShape(1.95, 3.0), inner = archShape(1.6, 2.68);
-          outer.holes.push(new THREE.Path(inner.getPoints(24).reverse()));
-          var frame = new THREE.Mesh(new THREE.ShapeGeometry(outer, 24), M.woodDark);
+          var outer = archShape(2.3, 3.9), inner = archShape(1.95, 3.58);
+          outer.holes.push(new THREE.Path(inner.getPoints(28).reverse()));
+          var frame = new THREE.Mesh(new THREE.ShapeGeometry(outer, 28), M.brass);
           frame.castShadow = true;
-          var glow = new THREE.Mesh(new THREE.ShapeGeometry(inner, 24), M.glowWin);
-          glow.position.z = -0.02;
-          var mullV = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.5, 0.05), M.woodDark);
-          var mullH = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.07, 0.05), M.woodDark);
-          mullV.position.z = 0.01; mullH.position.z = 0.01; mullH.position.y = 0.15;
-          grp.add(frame, glow, mullV, mullH);
-          return grp;
+          var glow = new THREE.Mesh(new THREE.ShapeGeometry(inner, 28), M.glowAmber);
+          glow.position.z = -0.06;
+          grp.add(frame, glow);
+          if (withShelves) {
+            [-0.85, 0.05, 0.95].forEach(function (sy) {
+              var shelf = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.06, 0.3), M.blackWood);
+              shelf.position.set(0, sy, 0.08); grp.add(shelf);
+              for (var i = 0; i < 5; i++) {
+                var h = 0.34 + ((i * 37 + Math.round(sy * 10)) % 3) * 0.09;
+                var cols = [0x7a3b12, 0x1d4a3a, 0x8f6a2a, 0x5e2430, 0x2c3e5e];
+                var b = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, h, 10),
+                  std(cols[(i + 2) % 5], 0.2, 0.15));
+                b.position.set(-0.68 + i * 0.34, sy + 0.03 + h / 2, 0.08);
+                grp.add(b);
+                var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.045, 0.14, 8), b.material);
+                neck.position.set(b.position.x, sy + 0.03 + h + 0.06, 0.08);
+                grp.add(neck);
+              }
+            });
+          } else {
+            var vase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.7, 16), M.brass);
+            vase.position.set(0, -1.15, 0.1); vase.castShadow = true; grp.add(vase);
+            for (var i = 0; i < 5; i++) {
+              var a = (i / 5) * Math.PI * 2;
+              var leafBall = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 1), i % 2 ? M.leaf : M.leaf2);
+              leafBall.position.set(Math.cos(a) * 0.3, -0.55 + (i % 2) * 0.22, 0.1 + Math.sin(a) * 0.18);
+              leafBall.castShadow = true; grp.add(leafBall);
+            }
+          }
+          grp.position.set(x, FLOOR + 3.0, -5.96);
+          venue.add(grp);
+          glowSprite(x, FLOOR + 3.1, -5.55, 3.4);
         }
-        [[-4.4, -5.78], [4.4, -5.78]].forEach(function (p) {
-          var w = makeWindow();
-          w.position.set(p[0], FLOOR + 2.9, p[1]);
-          venue.add(w);
-        });
-        [-3.6, 0.6].forEach(function (z) {
-          var w = makeWindow();
-          w.rotation.y = Math.PI / 2;
-          w.position.set(-6.88, FLOOR + 2.9, z);
-          venue.add(w);
-        });
+        niche(-5.1, false); niche(0, true); niche(5.1, true);
 
-        /* door + sign */
-        box(1.8, 3.1, 0.12, M.door, 0, FLOOR + 1.55, -5.76);
-        var knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), M.brass);
-        knob.position.set(0.62, FLOOR + 1.5, -5.66); venue.add(knob);
-        [-1.5, 1.5].forEach(function (x) {
-          var s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), M.bulb);
-          s.position.set(x, FLOOR + 2.6, -5.7); venue.add(s);
-          box(0.1, 0.34, 0.1, M.brass, x, FLOOR + 2.6, -5.78);
-        });
+        /* ZAFRAN sign above centre niche */
         (function () {
-          var c = document.createElement('canvas'); c.width = 1024; c.height = 220;
+          var c = document.createElement('canvas'); c.width = 1024; c.height = 200;
           var g = c.getContext('2d');
-          g.fillStyle = '#1c1106'; g.fillRect(0, 0, 1024, 220);
-          g.strokeStyle = '#c9973f'; g.lineWidth = 6; g.strokeRect(14, 14, 996, 192);
-          g.fillStyle = '#dcb26a';
-          g.font = '700 96px Georgia, serif';
-          g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText('S H A A D   M O H O L', 512, 100);
-          g.font = 'italic 44px Georgia, serif'; g.fillStyle = '#cbbc9f';
-          g.fillText('— Restaurant · Dhaka —', 512, 172);
-          var t = new THREE.CanvasTexture(c);
-          t.colorSpace = THREE.SRGBColorSpace;
-          box(5.4, 1.15, 0.16, M.woodDark, 0, FLOOR + 4.35, -5.8);
-          var sign = new THREE.Mesh(
-            new THREE.PlaneGeometry(5.2, 1.05),
-            new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })
-          );
-          sign.position.set(0, FLOOR + 4.35, -5.7);
+          g.fillStyle = '#14100b'; g.fillRect(0, 0, 1024, 200);
+          g.strokeStyle = '#c9973f'; g.lineWidth = 5; g.strokeRect(12, 12, 1000, 176);
+          g.fillStyle = '#e8b45a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.font = '700 92px Georgia, serif';
+          g.fillText('Z A F R A N', 512, 88);
+          g.font = 'italic 40px Georgia, serif'; g.fillStyle = '#d8c49a';
+          g.fillText('— জাফরান · Premium Dining —', 512, 158);
+          var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+          box(4.6, 0.92, 0.14, M.blackWood, 0, FLOOR + 5.15, -5.94);
+          var sign = new THREE.Mesh(new THREE.PlaneGeometry(4.45, 0.82),
+            new THREE.MeshStandardMaterial({ map: t, roughness: 0.55, emissive: 0x664411, emissiveIntensity: 0.35, emissiveMap: t }));
+          sign.position.set(0, FLOOR + 5.15, -5.86);
           venue.add(sign);
         })();
 
-        /* ---------- pergola ---------- */
-        [-5.2, -3.2, -1.2, 0.8, 2.8].forEach(function (z) {
-          box(14.6, 0.2, 0.32, M.woodDark, 0, FLOOR + 5.55, z);
+        /* ---------- ceiling beams + coffers (open frame, top view stays clear) ---------- */
+        [-4.6, -1.6, 1.4, 4.4].forEach(function (z) {
+          box(15.8, 0.34, 0.42, M.blackWood, 0, FLOOR + 5.95, z);
+          box(15.8, 0.07, 0.46, M.brassDark, 0, FLOOR + 5.76, z);
         });
-        [-6.6, 6.6].forEach(function (x) {
-          box(0.32, 0.2, 11.4, M.woodDark, x, FLOOR + 5.55, -1.2);
+        [-5.2, 0, 5.2].forEach(function (x) {
+          box(0.42, 0.34, 12.8, M.blackWood, x, FLOOR + 5.95, 0);
         });
-        [[-6.6, 3.4], [6.6, 3.4]].forEach(function (p) {
-          cyl(0.17, 0.2, 5.4, M.woodMid, p[0], FLOOR + 2.7, p[1], 14);
-          cyl(0.3, 0.34, 0.18, M.woodDark, p[0], FLOOR + 0.09, p[1], 14);
+        [[7.55, 5.9], [7.55, -5.9]].forEach(function (p) {
+          cyl(0.2, 0.24, 5.6, M.charcoal2, p[0], FLOOR + 2.8, p[1], 16);
+          cyl(0.3, 0.3, 0.16, M.brass, p[0], FLOOR + 5.45, p[1], 16);
+          cyl(0.32, 0.36, 0.2, M.brassDark, p[0], FLOOR + 0.1, p[1], 16);
         });
 
-        /* ---------- bar ---------- */
+        /* ---------- long counter / bar along the right side ---------- */
         (function () {
-          box(4.3, 1.12, 1.0, M.woodDark, 4.55, FLOOR + 0.56, -4.85);
-          box(4.6, 0.09, 1.25, M.woodMid, 4.55, FLOOR + 1.16, -4.85);
-          [3.15, 3.95].forEach(function (y) {
-            box(3.6, 0.07, 0.42, M.woodMid, 4.55, FLOOR + y, -5.68);
-          });
-          var bottleCols = [0x6b4a2a, 0x3a4a3a, 0x63382e, 0x77683c, 0x453e52, 0x5e3626];
-          for (var s = 0; s < 2; s++) {
-            for (var i = 0; i < 8; i++) {
-              var b = cyl(0.085, 0.085, 0.52, std(bottleCols[(i + s * 3) % 6], 0.25, 0.1),
-                3.05 + i * 0.43, FLOOR + (s ? 3.95 : 3.15) + 0.3, -5.68, 10);
-              b.castShadow = false;
-              cyl(0.03, 0.03, 0.16, std(bottleCols[(i + s * 3) % 6], 0.25), 3.05 + i * 0.43, FLOOR + (s ? 3.95 : 3.15) + 0.64, -5.68, 8).castShadow = false;
-            }
+          var g = new THREE.Group(); g.position.set(6.15, FLOOR, -1.2); venue.add(g);
+          box(1.5, 1.14, 7.6, walnutMat, 0, 0.57, 0, g);
+          box(1.78, 0.1, 7.95, marbleMat, 0, 1.19, 0, g);
+          box(0.08, 0.85, 7.3, M.brassDark, -0.79, 0.55, 0, g);       /* brass foot panel */
+          for (var i = 0; i < 6; i++) {
+            box(0.05, 0.7, 0.09, M.brass, -0.84, 0.55, -3.1 + i * 1.24, g);
           }
-          [3.3, 4.55, 5.8].forEach(function (x) {
-            cyl(0.34, 0.34, 0.09, M.velvet2, x, FLOOR + 0.82, -3.95, 18);
-            cyl(0.05, 0.05, 0.78, M.brass, x, FLOOR + 0.4, -3.95, 10);
+          /* backlit bottle shelf unit behind counter */
+          box(0.5, 3.6, 7.6, M.blackWood, 1.05, 1.8, 0, g);
+          [1.5, 2.35, 3.2].forEach(function (sy, si) {
+            box(0.06, 0.72, 7.2, M.glowAmber, 0.82, sy + 0.32, 0, g).castShadow = false;
+            box(0.42, 0.06, 7.3, M.brassDark, 0.95, sy, 0, g);
+            for (var i = 0; i < 11; i++) {
+              var cols = [0x7a3b12, 0x1d4a3a, 0xa87f3d, 0x5e2430, 0x33506e, 0xc46a12];
+              var h = 0.4 + ((i * 29 + si * 13) % 3) * 0.1;
+              var b = cyl(0.08, 0.09, h, std(cols[(i + si * 2) % 6], 0.18, 0.2),
+                0.95, sy + 0.03 + h / 2, -3.25 + i * 0.65, 10, g);
+              b.castShadow = false;
+            }
+          });
+          /* counter stools : saffron seat, brass stem */
+          [-2.7, -1.35, 0, 1.35, 2.7].forEach(function (z) {
+            cyl(0.36, 0.36, 0.13, M.saffron, -1.55, 0.88, z, 20, g);
+            cyl(0.045, 0.045, 0.8, M.brass, -1.55, 0.44, z, 10, g);
+            cyl(0.3, 0.34, 0.06, M.brassDark, -1.55, 0.03, z, 20, g);
+            var ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.025, 8, 24), M.brass);
+            ring.rotation.x = Math.PI / 2; ring.position.set(-1.55, 0.3, z); g.add(ring);
+          });
+          /* glasses + decanter on the counter */
+          [-2.2, -0.4, 1.6].forEach(function (z) {
+            cyl(0.09, 0.06, 0.2, M.glass, -0.25, 1.34, z, 12, g).castShadow = false;
+            cyl(0.13, 0.17, 0.3, std(0x8a4a10, 0.15, 0.2), 0.22, 1.39, z + 0.35, 14, g);
+          });
+          glowSprite(5.6, FLOOR + 2.6, -1.2, 5.2);
+        })();
+
+        /* ---------- banquette booths along left wall ---------- */
+        (function () {
+          [-3.4, 0.2, 3.8].forEach(function (z) {
+            box(0.95, 0.52, 2.7, M.saffronDeep, -6.85, FLOOR + 0.42, z);
+            box(0.34, 1.5, 2.7, M.saffron, -7.22, FLOOR + 1.05, z);
+            for (var i = 0; i < 5; i++) {
+              var btn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), M.brass);
+              btn.position.set(-7.03, FLOOR + 1.25, z - 1.05 + i * 0.52); venue.add(btn);
+            }
+            /* booth table : walnut top, brass edge */
+            box(1.15, 0.07, 1.7, walnutMat, -5.75, FLOOR + 0.98, z);
+            box(1.2, 0.035, 1.75, M.brassDark, -5.75, FLOOR + 0.93, z);
+            cyl(0.06, 0.06, 0.9, M.brassDark, -5.75, FLOOR + 0.47, z, 10);
+            cyl(0.34, 0.38, 0.06, M.blackWood, -5.75, FLOOR + 0.03, z, 18);
+            [-0.45, 0.45].forEach(function (dz) {
+              cyl(0.16, 0.13, 0.03, M.white, -5.95, FLOOR + 1.03, z + dz, 18);
+              cyl(0.16, 0.13, 0.03, M.white, -5.5, FLOOR + 1.03, z + dz, 18);
+            });
+            var fl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), M.candle);
+            fl.position.set(-5.75, FLOOR + 1.16, z); venue.add(fl);
+            glowSprite(-5.75, FLOOR + 1.2, z, 0.85);
           });
         })();
 
-        /* ---------- tables & chairs ---------- */
-        function makeChair(mat) {
+        /* ---------- round tables, white cloth, brass chairs ---------- */
+        var chairSeatGeo = new THREE.CylinderGeometry(0.34, 0.3, 0.1, 20);
+        var chairBackGeo = new THREE.TorusGeometry(0.32, 0.045, 10, 24, Math.PI);
+        var chairLegGeo = new THREE.CylinderGeometry(0.026, 0.02, 0.55, 8);
+        function brassChair(mat) {
           var g = new THREE.Group();
-          var seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.08, 0.54), mat);
-          seat.position.y = 0.52; seat.castShadow = true; g.add(seat);
-          var back = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.08), mat);
-          back.position.set(0, 0.95, -0.25); back.rotation.x = -0.09; back.castShadow = true; g.add(back);
-          [[-0.23, -0.21], [0.23, -0.21], [-0.23, 0.21], [0.23, 0.21]].forEach(function (p) {
-            var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.52, 8), M.woodDark);
-            leg.position.set(p[0], 0.26, p[1]); g.add(leg);
+          var seat = new THREE.Mesh(chairSeatGeo, mat);
+          seat.position.y = 0.56; seat.castShadow = true; g.add(seat);
+          var back = new THREE.Mesh(chairBackGeo, M.brass);
+          back.position.set(0, 0.78, -0.3); back.castShadow = true; g.add(back);
+          [-0.24, 0, 0.24].forEach(function (x) {
+            var slat = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.52, 6), M.brass);
+            slat.position.set(x, 0.82, -0.3 - Math.abs(x) * 0.28);
+            slat.rotation.x = 0.1; g.add(slat);
+          });
+          [[-0.24, -0.22], [0.24, -0.22], [-0.24, 0.22], [0.24, 0.22]].forEach(function (p) {
+            var leg = new THREE.Mesh(chairLegGeo, M.brassDark);
+            leg.position.set(p[0], 0.27, p[1]); g.add(leg);
           });
           return g;
         }
-        function makeTable(x, z, chairs) {
-          var g = new THREE.Group();
-          g.position.set(x, FLOOR, z);
-          var top = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.07, 30), M.cream);
-          top.position.y = 0.98; top.castShadow = true; top.receiveShadow = true; g.add(top);
-          var rim = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.028, 10, 40), M.brass);
-          rim.rotation.x = Math.PI / 2; rim.position.y = 0.98; g.add(rim);
-          var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.92, 12), M.woodDark);
-          leg.position.y = 0.49; g.add(leg);
-          var base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.06, 24), M.woodDark);
-          base.position.y = 0.03; g.add(base);
-          for (var i = 0; i < 3; i++) {
-            var a = i / 3 * Math.PI * 2 + 0.5;
-            var plate = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.03, 20), M.white);
-            plate.position.set(Math.cos(a) * 0.52, 1.03, Math.sin(a) * 0.52);
-            g.add(plate);
+        function roundTable(x, z, chairAngles, chairMat) {
+          var g = new THREE.Group(); g.position.set(x, FLOOR, z); venue.add(g);
+          /* draped cloth : cone skirt + top disc */
+          var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.68, 0.78, 28, 1, true), M.cloth);
+          skirt.position.y = 0.6; skirt.castShadow = true; skirt.receiveShadow = true; g.add(skirt);
+          var top = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.92, 0.07, 28), M.cloth);
+          top.position.y = 1.0; top.castShadow = true; top.receiveShadow = true; g.add(top);
+          var runner = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.02, 24), M.saffron);
+          runner.position.y = 1.045; g.add(runner);
+          cyl(0.05, 0.05, 0.24, M.brassDark, 0, 0.12, 0, 10, g);
+          for (var i = 0; i < 4; i++) {
+            var a = i / 4 * Math.PI * 2 + 0.4;
+            var plate = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.03, 20), M.white);
+            plate.position.set(Math.cos(a) * 0.56, 1.05, Math.sin(a) * 0.56); g.add(plate);
+            var bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.06, 0.07, 16), M.brass);
+            bowl.position.set(Math.cos(a) * 0.56, 1.1, Math.sin(a) * 0.56); g.add(bowl);
+            var gl = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.03, 0.13, 10), M.glass);
+            gl.position.set(Math.cos(a + 0.5) * 0.72, 1.1, Math.sin(a + 0.5) * 0.72); g.add(gl);
           }
-          var candle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 12), M.brass);
-          candle.position.y = 1.06; g.add(candle);
-          var flame = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), M.candle);
-          flame.position.y = 1.17; g.add(flame);
-          venue.add(g);
-          chairs.forEach(function (aDeg) {
-            var a = aDeg * Math.PI / 180;
-            var ch = makeChair(Math.random() > 0.5 ? M.velvet : M.velvet2);
-            ch.position.set(x + Math.cos(a) * 1.5, FLOOR, z + Math.sin(a) * 1.5);
-            ch.rotation.y = -a - Math.PI / 2 + Math.PI;
+          /* centrepiece : brass lantern + flowers */
+          cyl(0.09, 0.12, 0.2, M.brass, 0, 1.15, 0, 12, g);
+          var fl = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), M.candle);
+          fl.position.y = 1.3; g.add(fl);
+          glowSprite(0, 1.34, 0, 0.95, g);
+          for (var j = 0; j < 4; j++) {
+            var fa = j / 4 * Math.PI * 2 + 0.8;
+            var bloom = new THREE.Mesh(new THREE.IcosahedronGeometry(0.085, 0),
+              std([0xc46a12, 0xa83232, 0xe8b45a, 0x9a4d0c][j], 0.9));
+            bloom.position.set(Math.cos(fa) * 0.2, 1.12, Math.sin(fa) * 0.2); g.add(bloom);
+          }
+          chairAngles.forEach(function (deg) {
+            var a = deg * Math.PI / 180;
+            var ch = brassChair(chairMat);
+            ch.position.set(x + Math.cos(a) * 1.45, FLOOR, z + Math.sin(a) * 1.45);
             ch.rotation.y = Math.atan2(x - ch.position.x, z - ch.position.z);
             venue.add(ch);
           });
-          return g;
         }
-        makeTable(-3.6, 0.9, [200, 320]);
-        makeTable(0.3, 2.5, [90, 210, 330]);
-        makeTable(3.9, 0.7, [160, 285]);
-        makeTable(-2.4, -3.1, [30, 150]);
-        makeTable(1.7, -2.3, [120, 250]);
+        roundTable(-3.2, 2.4, [150, 250, 340], M.emerald);
+        roundTable(1.4, 3.1, [60, 170, 280], M.saffron);
+        roundTable(-1.2, -1.4, [20, 140, 260], M.saffron);
+        roundTable(2.9, -2.6, [110, 230, 330], M.emerald);
+        roundTable(-4.3, -3.6, [40, 180], M.emerald);
 
-        /* pendant lamps */
-        [[-3.6, 0.9], [0.3, 2.5], [-2.4, -3.1]].forEach(function (p) {
-          cyl(0.016, 0.016, 1.5, M.woodDark, p[0], FLOOR + 4.85, p[1], 6);
-          var shade = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.4, 26, 1, true), M.brass);
-          shade.position.set(p[0], FLOOR + 4.05, p[1]); shade.castShadow = true; venue.add(shade);
-          var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), M.bulb);
-          bulb.position.set(p[0], FLOOR + 3.9, p[1]); venue.add(bulb);
-        });
-
-        /* ---------- plants ---------- */
-        function planter(x, z, big) {
-          box(0.95, 0.55, 0.95, M.woodDark, x, FLOOR + 0.28, z);
-          var n = big ? 3 : 2;
-          for (var i = 0; i < n; i++) {
-            var r = (big ? 0.55 : 0.42) - i * 0.08;
-            var blob = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), i % 2 ? M.leaf : M.leaf2);
-            blob.position.set(x + (i - 1) * 0.3, FLOOR + 0.85 + i * 0.22, z + (i % 2 ? 0.16 : -0.12));
-            blob.castShadow = true;
-            venue.add(blob);
+        /* ---------- hanging lanterns (brass cage + amber core) ---------- */
+        function lantern(x, z, drop) {
+          var g = new THREE.Group(); g.position.set(x, FLOOR + 5.78, z); venue.add(g);
+          cyl(0.014, 0.014, drop, M.blackWood, 0, -drop / 2, 0, 6, g);
+          var y = -drop;
+          var cap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.26, 8), M.brass);
+          cap.position.y = y; cap.castShadow = true; g.add(cap);
+          var core = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 14), M.bulb);
+          core.position.y = y - 0.34; core.scale.y = 1.25; g.add(core);
+          for (var i = 0; i < 6; i++) {
+            var a = i / 6 * Math.PI * 2;
+            var rib = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.018, 6, 20, Math.PI), M.brassDark);
+            rib.position.y = y - 0.1;
+            rib.rotation.y = a; rib.rotation.z = Math.PI;
+            g.add(rib);
           }
+          var finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), M.brass);
+          finial.position.y = y - 0.72; g.add(finial);
+          glowSprite(0, y - 0.34, 0, 1.9, g);
         }
-        planter(-6.35, 2.7, false);
-        planter(6.55, 2.9, false);
-        planter(-6.35, -5.35, true);
-        planter(6.6, -3.1, false);
-        (function () { /* small tree, back-left */
-          cyl(0.09, 0.13, 1.6, M.woodMid, -5.7, FLOOR + 0.8, -4.5, 10);
-          [[0, 2.2, 0, 0.95], [-0.55, 1.8, 0.2, 0.7], [0.5, 1.9, -0.25, 0.75]].forEach(function (b, i) {
-            var blob = new THREE.Mesh(new THREE.IcosahedronGeometry(b[3], 1), i % 2 ? M.leaf2 : M.leaf);
-            blob.position.set(-5.7 + b[0], FLOOR + b[1], -4.5 + b[2]);
-            blob.castShadow = true; venue.add(blob);
-          });
-        })();
+        lantern(-3.2, 2.4, 1.15); lantern(1.4, 3.1, 1.35); lantern(-1.2, -1.4, 1.0);
+        lantern(2.9, -2.6, 1.25); lantern(-4.3, -3.6, 1.45); lantern(6.0, -1.2, 0.9);
+        lantern(-6.0, 0.2, 1.5);
 
-        /* ---------- string lights ---------- */
+        /* ---------- plants in brass pots ---------- */
+        function plant(x, z, s) {
+          cyl(0.34 * s, 0.26 * s, 0.55 * s, M.brassDark, x, FLOOR + 0.28 * s, z, 16);
+          cyl(0.05, 0.07, 0.7 * s, M.walnut, x, FLOOR + 0.8 * s, z, 8);
+          for (var i = 0; i < 6; i++) {
+            var a = i / 6 * Math.PI * 2;
+            var frond = new THREE.Mesh(new THREE.ConeGeometry(0.16 * s, 1.15 * s, 6), i % 2 ? M.leaf : M.leaf2);
+            frond.position.set(x + Math.cos(a) * 0.34 * s, FLOOR + (1.35 + (i % 2) * 0.18) * s, z + Math.sin(a) * 0.34 * s);
+            frond.rotation.set(Math.sin(a) * 0.75, 0, -Math.cos(a) * 0.75);
+            frond.castShadow = true; venue.add(frond);
+          }
+          var crown = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34 * s, 1), M.leaf2);
+          crown.position.set(x, FLOOR + 1.55 * s, z); crown.castShadow = true; venue.add(crown);
+        }
+        plant(-6.9, 5.5, 1.15); plant(4.6, 5.4, 1); plant(-6.9, -5.4, 0.9);
+        plant(3.4, -5.3, 0.85); plant(-3.6, -5.35, 0.85);
+
+        /* ---------- drifting dust motes in the warm light ---------- */
+        var dust, dustBase;
         (function () {
-          var bulbGeo = new THREE.SphereGeometry(0.065, 8, 8);
-          var runs = [
-            [new THREE.Vector3(-6.6, FLOOR + 5.45, 3.4), new THREE.Vector3(-3.4, FLOOR + 4.35, -0.6), new THREE.Vector3(-6.9, FLOOR + 5.3, -5.2)],
-            [new THREE.Vector3(6.6, FLOOR + 5.45, 3.4), new THREE.Vector3(3.4, FLOOR + 4.35, -0.6), new THREE.Vector3(6.9, FLOOR + 5.3, -5.2)],
-            [new THREE.Vector3(-6.6, FLOOR + 5.45, 3.4), new THREE.Vector3(0, FLOOR + 4.5, 4.3), new THREE.Vector3(6.6, FLOOR + 5.45, 3.4)]
-          ];
-          runs.forEach(function (pts) {
-            var curve = new THREE.QuadraticBezierCurve3(pts[0], pts[1], pts[2]);
-            var tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.014, 5), M.woodDark);
-            venue.add(tube);
-            for (var i = 1; i < 13; i++) {
-              var p = curve.getPoint(i / 13);
-              var b = new THREE.Mesh(bulbGeo, M.bulb);
-              b.position.copy(p); b.position.y -= 0.1;
-              venue.add(b);
-              var drop = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.09, 4), M.woodDark);
-              drop.position.copy(p); drop.position.y -= 0.045;
-              venue.add(drop);
-            }
-          });
+          var N = 260, pos = new Float32Array(N * 3);
+          dustBase = new Float32Array(N * 3);
+          for (var i = 0; i < N; i++) {
+            dustBase[i * 3] = (Math.random() - 0.5) * 14;
+            dustBase[i * 3 + 1] = FLOOR + 0.6 + Math.random() * 4.6;
+            dustBase[i * 3 + 2] = (Math.random() - 0.5) * 10.5;
+          }
+          pos.set(dustBase);
+          var geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          dust = new THREE.Points(geo, new THREE.PointsMaterial({
+            color: 0xffc98a, size: 0.045, transparent: true, opacity: 0.55,
+            depthWrite: false, blending: THREE.AdditiveBlending
+          }));
+          venue.add(dust);
         })();
+        var tickT = 0;
+        venue.userData.tick = function (dt) {
+          tickT += dt;
+          var p = dust.geometry.attributes.position;
+          for (var i = 0; i < p.count; i++) {
+            p.array[i * 3] = dustBase[i * 3] + Math.sin(tickT * 0.24 + i) * 0.22;
+            p.array[i * 3 + 1] = dustBase[i * 3 + 1] + Math.sin(tickT * 0.16 + i * 1.7) * 0.16;
+          }
+          p.needsUpdate = true;
+        };
 
         /* ---------- camera rig & controls ---------- */
         var VIEWS = {
@@ -1984,6 +2123,7 @@ document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){b.setAtt
             targetPos.z + cur.r * sp * Math.cos(cur.az)
           );
           camera.lookAt(targetPos);
+          if (venue && venue.userData.tick) venue.userData.tick(dt);
           try {
             renderer.render(scene, camera);
           } catch (err) {
