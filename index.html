@@ -267,6 +267,23 @@ input[type=range]{accent-color:#c9a35c;padding:0;border:0;background:transparent
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.card:hover,.wa-float:active{transform:none}}
 </style>
 <style>section{content-visibility:auto;contain-intrinsic-size:auto 600px}</style>
+<style>/* zafran mobile fixes 2026-12-18 */
+.hamb{display:none;background:transparent;border:1px solid #c9a35c66;border-radius:10px;width:40px;height:40px;font-size:20px;cursor:pointer;color:inherit;flex:none}
+.order-now{display:none}
+@media(max-width:900px){
+.pnav{position:relative;justify-content:space-between}
+.pnav .logo{position:absolute;left:50%;transform:translateX(-50%)}
+.pnav-actions{margin-left:auto;gap:8px}
+.lang-toggle button{padding:4px 8px!important;font-size:12px;min-height:30px}
+.hamb{display:block}
+.pnav nav{display:none}
+.pnav nav.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:#14100a;padding:10px 20px 16px;z-index:60;text-align:center;gap:0}
+.pnav nav.open a{padding:12px 4px;border-bottom:1px solid #ffffff1a}
+.mi .r{text-align:center}
+.mi .price{text-align:center}
+.order-now{display:block;margin-top:8px;width:100%;background:transparent;border:1.5px solid #c99b4a;color:#9a6b1f;border-radius:999px;padding:7px 14px;min-height:36px;font-weight:700;cursor:pointer;font:inherit}
+}
+</style>
 </head>
 <body>
 
@@ -277,7 +294,7 @@ input[type=range]{accent-color:#c9a35c;padding:0;border:0;background:transparent
       <a href="#p-menu">মেনু</a><a href="#p-planner">স্মার্ট প্ল্যানার</a><a href="#p-offers">অফার</a><a href="#p-about">আমাদের কথা</a><a href="#p-gallery">গ্যালারি</a>
       <a href="#p-book">টেবিল বুকিং</a><a href="#p-contact">যোগাযোগ</a>
     </nav>
-    <div class="pnav-actions">
+    <div class="pnav-actions"><button type="button" class="hamb" id="hambBtn" aria-label="মেনু খুলুন" aria-expanded="false">☰</button>
       <div class="lang-toggle" role="group" aria-label="Language / ভাষা">
         <button type="button" data-lang="bn" aria-pressed="true">বাংলা</button>
         <button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
@@ -1396,6 +1413,20 @@ setInterval(updateOpen,60000);
 
 /* first render */
 renderSig();renderTabs();renderMenu();renderGal();renderCart();renderSmart();initSeats();updateOpen();
+</script>
+<script>/* zafran mobile fixes */
+(function(){
+var b=document.getElementById('hambBtn'),nav=document.querySelector('.pnav nav');
+if(b&&nav){b.addEventListener('click',function(){var o=nav.classList.toggle('open');b.setAttribute('aria-expanded',o);});
+nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});}
+function addOrderBtns(){document.querySelectorAll('.mi .r').forEach(function(r){
+if(r.querySelector('.order-now'))return;var add=r.querySelector('.add');if(!add)return;
+var o=document.createElement('button');o.type='button';o.className='order-now';o.textContent='অর্ডার করুন';
+o.addEventListener('click',function(){add.click();var f=document.getElementById('order-form');if(f)f.scrollIntoView({behavior:'smooth'});});
+r.appendChild(o);});}
+addOrderBtns();setTimeout(addOrderBtns,800);setTimeout(addOrderBtns,2000);
+new MutationObserver(addOrderBtns).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
