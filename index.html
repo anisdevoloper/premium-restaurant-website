@@ -2508,7 +2508,11 @@ function updateOpen(){
    parts.forEach(function(p){if(p.type==="weekday")wd=p.value;if(p.type==="hour")hour=+p.value%24;});
    var openHour=wd==="Fri"?14:11;
    var open=hour>=openHour&&hour<23;
-   txt.textContent=open?tx("openNow"):tx("closedNow")+(openHour===14?tx("opensAt2"):tx("opensAt11"));
+   /* after 11 PM the next opening is tomorrow (Fri 2 PM, other days 11 AM) */
+   var days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+   var nextWd=hour>=23?days[(days.indexOf(wd)+1)%7]:wd;
+   var nextOpenHour=nextWd==="Fri"?14:11;
+   txt.textContent=open?tx("openNow"):tx("closedNow")+(nextOpenHour===14?tx("opensAt2"):tx("opensAt11"));
    if(dot){dot.style.background=open?"#3ddc74":"#e06c4a";dot.style.boxShadow=open?"0 0 0 4px #3ddc7433":"0 0 0 4px #e06c4a33";}
  }catch(err){}
 }
